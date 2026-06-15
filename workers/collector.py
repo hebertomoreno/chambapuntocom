@@ -23,6 +23,7 @@ from packages.scrapers.ashby import AshbyScraper
 from packages.scrapers.greenhouse import GreenhouseScraper
 from packages.scrapers.howdy import HowdyScraper
 from packages.scrapers.lever import LeverScraper
+from packages.scrapers.teamtailor import TeamtailorScraper
 from packages.scrapers.workday import WorkdayScraper
 from packages.shared.schema import Job
 
@@ -89,6 +90,7 @@ async def run_all_scrapers() -> list[Job]:
         AshbyScraper(),
         HowdyScraper(),
         WorkdayScraper(),
+        TeamtailorScraper(),
     ]
     for scraper in scrapers:
         async with scraper:

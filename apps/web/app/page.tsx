@@ -25,9 +25,10 @@ function Hero() {
         >
           Encuentra tu{" "}
           <span style={{ color: "rgb(110,231,183)" }}>chamba</span>
+          <span style={{ color: "rgb(255, 255, 255)", fontSize: "0.5em" }}>...(punto com)</span>
         </h1>
         <p className="mt-3 text-base max-w-lg" style={{ color: "rgba(255,255,255,0.45)", fontWeight: 380 }}>
-          Empleos remotos e híbridos en México — sin spam, sin duplicados,
+          Empleos remotos e híbridos de la industria TI en México — sin spam, sin duplicados,
           actualizados cada hora.
         </p>
       </div>

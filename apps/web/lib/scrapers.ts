@@ -431,15 +431,92 @@ async function fetchWorkday(): Promise<Job[]> {
   return jobs;
 }
 
+// ─── Teamtailor ──────────────────────────────────────────────────────────────
+
+const TEAMTAILOR_BOARDS = [
+  { company: "Valcea", company_slug: "valcea", base_url: "https://valcetalentsolutions.na.teamtailor.com" },
+];
+
+function ttWorkType(title: string, html: string): WorkType {
+  const s = (title + " " + html).toLowerCase();
+  if (s.includes("hybrid") || s.includes("híbrido")) return "hybrid";
+  if (s.includes("remote") || s.includes("remoto"))  return "remote";
+  return "onsite";
+}
+
+function ttLocationText(locs: { address: { addressLocality?: string; addressRegion?: string } }[]): string {
+  const parts = Array.from(new Set(
+    locs.map(l => l.address?.addressLocality || l.address?.addressRegion || "").filter(Boolean)
+  ));
+  return parts.join(", ") || "Mexico";
+}
+
+async function fetchTeamtailor(): Promise<Job[]> {
+  const jobs: Job[] = [];
+
+  for (const cfg of TEAMTAILOR_BOARDS) {
+    let url: string | null = `${cfg.base_url}/jobs.json?per_page=100`;
+    while (url) {
+      try {
+        const res: Response = await fetch(url, { next: { revalidate: 3600 } });
+        if (!res.ok) break;
+        const data: Record<string, unknown> = await res.json();
+
+        for (const item of (data.items as Record<string, unknown>[]) ?? []) {
+          const jp = (item._jobposting ?? {}) as Record<string, unknown>;
+          const rawLoc = jp.jobLocation;
+          let locs: { address: Record<string, string> }[] = Array.isArray(rawLoc) ? rawLoc : rawLoc ? [rawLoc as { address: Record<string, string> }] : [];
+          const mxLocs = locs.filter(l => l.address?.addressCountry === "MX");
+          if (!mxLocs.length) continue;
+
+          const title    = (item.title as string) ?? "";
+          const html     = (item.content_html as string) ?? "";
+          const jobUrl   = (item.url as string) ?? "";
+          const dateStr  = (item.date_published as string) ?? null;
+
+          jobs.push({
+            external_id:  String(item.id ?? jobUrl),
+            fingerprint:  fingerprint(cfg.company_slug, title),
+            title,
+            company:      cfg.company,
+            company_slug: cfg.company_slug,
+            location:     ttLocationText(mxLocs),
+            country_code: "MX",
+            work_type:    ttWorkType(title, html),
+            salary_min:   null,
+            salary_max:   null,
+            currency:     null,
+            description:  html,
+            tags:         [],
+            source:       "teamtailor",
+            source_url:   jobUrl,
+            apply_url:    jobUrl,
+            posted_at:    dateStr,
+            scraped_at:   new Date().toISOString(),
+            is_active:    true,
+          });
+        }
+
+        url = (data.next_url as string) ?? null;
+      } catch {
+        break;
+      }
+    }
+  }
+
+  return jobs;
+}
+
 // ─── Aggregate ──────────────────────────────────────────────────────────────
 
 export async function fetchAllJobs(): Promise<Job[]> {
-  const [gh, lever, ashby, howdy, workday] = await Promise.allSettled([
+  const [gh, lever, ashby, howdy, workday, teamtailor] = await Promise.allSettled([
     fetchGreenhouse(),
     fetchLever(),
     fetchAshby(),
     fetchHowdy(),
     fetchWorkday(),
+    fetchTeamtailor(),
   ]);
 
   const all: Job[] = [
@@ -447,7 +524,8 @@ export async function fetchAllJobs(): Promise<Job[]> {
     ...(lever.status   === "fulfilled" ? lever.value   : []),
     ...(ashby.status   === "fulfilled" ? ashby.value   : []),
     ...(howdy.status   === "fulfilled" ? howdy.value   : []),
-    ...(workday.status === "fulfilled" ? workday.value : []),
+    ...(workday.status     === "fulfilled" ? workday.value     : []),
+    ...(teamtailor.status  === "fulfilled" ? teamtailor.value  : []),
   ];
 
   // Dedup by fingerprint, keep first seen

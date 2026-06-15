@@ -16,6 +16,7 @@ const LOGO_DOMAINS: Record<string, string> = {
   clip:     "clip.mx",
   konfio:   "konfio.mx",
   zillow:   "zillow.com",
+  valcea:   "valcetalentsolutions.com",
 };
 
 const AVATAR_COLORS = [
