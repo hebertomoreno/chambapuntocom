@@ -1,0 +1,84 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;450;500;600;700;800&display=swap");
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --bg:          #09090b;
+    --surface:     rgba(255,255,255,0.05);
+    --border:      rgba(255,255,255,0.10);
+    --border-hover:rgba(255,255,255,0.22);
+    --text-1:      rgba(255,255,255,1);
+    --text-2:      rgba(255,255,255,0.60);
+    --text-3:      rgba(255,255,255,0.35);
+    --accent:      rgb(110,231,183);       /* emerald-300 */
+    --accent-dim:  rgba(110,231,183,0.12);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+
+  body {
+    background-color: var(--bg);
+    color: var(--text-1);
+    font-family: Inter, system-ui, -apple-system, sans-serif;
+    font-size: 16px;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  ::selection {
+    background: rgba(110,231,183,0.25);
+    color: #fff;
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.12); border-radius: 999px; }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.22); }
+}
+
+/* Job description rendered HTML */
+.job-description {
+  color: rgba(255,255,255,0.75);
+  font-size: 0.9rem;
+  line-height: 1.75;
+}
+.job-description h1,
+.job-description h2,
+.job-description h3,
+.job-description h4 {
+  color: rgba(255,255,255,0.90);
+  font-weight: 600;
+  margin: 1.4em 0 0.5em;
+  font-size: 0.95rem;
+  letter-spacing: 0.01em;
+}
+.job-description p  { margin: 0.6em 0; }
+.job-description ul,
+.job-description ol { padding-left: 1.4em; margin: 0.6em 0; }
+.job-description li { margin: 0.3em 0; }
+.job-description strong { color: rgba(255,255,255,0.90); font-weight: 600; }
+.job-description a {
+  color: rgb(110,231,183);
+  text-decoration: none;
+}
+.job-description a:hover { text-decoration: underline; }
+
+@layer utilities {
+  .glass {
+    background: linear-gradient(180deg, rgba(255,255,255,0.07) 0%, rgba(255,255,255,0.03) 100%);
+    border: 1px solid var(--border);
+    box-shadow: 0 40px 80px rgba(0,0,0,0.55), inset 0 0 0 0.5px rgba(255,255,255,0.05);
+  }
+  .glass:hover {
+    background: linear-gradient(180deg, rgba(255,255,255,0.10) 0%, rgba(255,255,255,0.05) 100%);
+    border-color: var(--border-hover);
+    box-shadow: 0 40px 80px rgba(0,0,0,0.7), inset 0 0 0 0.5px rgba(255,255,255,0.10);
+  }
+  .text-muted  { color: var(--text-2); }
+  .text-subtle { color: var(--text-3); }
+  .accent      { color: var(--accent); }
+}
